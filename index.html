@@ -438,6 +438,8 @@ function act2() {
   const glass = { x: W / 2 };
   const items = [];  // {kind, x, y, vy, rot}
   let spawnT = 0;
+  let control = 'mouse';
+  let lastM = { x: mouse.x, y: mouse.y };
   stats.teeny = 0;
 
   const GOOD = { gin: 8, vermouth: 3, olive: 10 };
@@ -456,9 +458,16 @@ function act2() {
 
   scene = {
     update(dt) {
-      if (keys.ArrowLeft) glass.x -= 420 * dt;
-      if (keys.ArrowRight) glass.x += 420 * dt;
-      if (Math.abs(mouse.y - 560) < 260) glass.x += (mouse.x - glass.x) * Math.min(1, dt * 14);
+      // last input wins: arrows and mouse shouldn't fight over the glass
+      if (keys.ArrowLeft || keys.ArrowRight) control = 'keys';
+      if (Math.hypot(mouse.x - lastM.x, mouse.y - lastM.y) > 3) control = 'mouse';
+      lastM = { x: mouse.x, y: mouse.y };
+      if (control === 'keys') {
+        if (keys.ArrowLeft) glass.x -= 420 * dt;
+        if (keys.ArrowRight) glass.x += 420 * dt;
+      } else {
+        glass.x += (mouse.x - glass.x) * Math.min(1, dt * 14);
+      }
       glass.x = Math.max(60, Math.min(W - 60, glass.x));
 
       spawnT -= dt;
